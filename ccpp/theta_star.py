@@ -100,19 +100,23 @@ def multi_target_theta_star(
                 continue
             if not _is_traversable(known_map, nr, nc):
                 continue
-            # Prevent diagonal corner cutting across obstacles/unknowns
+            # Chặn đi chéo cắt góc qua vật cản hoặc ô UNKNOWN (cả 2 ô kề cạnh đều phải đi được)
             if dr != 0 and dc != 0:
                 if not (_is_traversable(known_map, r + dr, c) and _is_traversable(known_map, r, c + dc)):
                     continue
 
+            # Điểm cốt lõi của Theta*: kiểm tra xem có thể đi thẳng từ nút cha `p_cur` tới `nxt` không
             p_cur = parent[cur]
             if has_traversable_los(known_map, p_cur, nxt):
+                # Đi tắt trực tiếp từ `p_cur` tới `nxt` (any-angle), bỏ qua `cur` để rút ngắn đường
                 new_g = g_score[p_cur] + math.hypot(nr - p_cur[0], nc - p_cur[1])
                 cand_parent = p_cur
             else:
+                # Không thông thoáng -> đi qua `cur` như A* thông thường
                 new_g = g_cur + math.hypot(dr, dc)
                 cand_parent = cur
 
+            # Trừ sai số dấu phẩy động 1e-9 để tránh cập nhật lặp lại vô ích
             if new_g < g_score.get(nxt, float("inf")) - 1e-9:
                 g_score[nxt] = new_g
                 parent[nxt] = cand_parent
@@ -130,6 +134,7 @@ def waypoints_to_grid_cells(known_map: List[List[int]], waypoints: List[Coord]) 
     for i in range(len(waypoints) - 1):
         a = waypoints[i]
         b = waypoints[i + 1]
+        # Nội suy tuyến tính dọc theo đoạn thẳng nối 2 waypoint của Theta* để robot di chuyển từng bước trên lưới
         steps = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
         if steps == 0:
             continue

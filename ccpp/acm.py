@@ -95,7 +95,7 @@ class ACMPlanner:
             if not hole_set:
                 break
 
-            # Prefer continuing straight, then L, R, B inside hole_set
+            # Ưu tiên đi thẳng; nếu phải rẽ thì chọn hướng có đoạn thẳng liên tiếp dài nhất trong hole_set
             ordered_dirs = [heading, turn_left(heading), turn_right(heading), turn_back(heading)]
             next_dir: Optional[Coord] = None
             best_len = -1
@@ -105,7 +105,7 @@ class ACMPlanner:
                     if d == heading:
                         next_dir = d
                         break
-                    # Count straight run inside hole_set
+                    # Đếm số ô thẳng liên tiếp nằm trong hốc theo hướng d để giảm số lần quay đầu
                     run = 0
                     cur = cand
                     while cur in hole_set:
@@ -201,11 +201,13 @@ class ACMPlanner:
                     adj_free.append(d)
 
             if adj_free:
-                # Adaptive direction maintenance / selection
+                # Lựa chọn / duy trì hướng đi thích nghi (Adaptive Coverage Motion)
                 if heading in adj_free:
+                    # Ô phía trước vẫn trống -> tiếp tục đi thẳng để tối thiểu hóa số lần rẽ
                     chosen_dir = heading
                     planned_turn: Optional[Coord] = None
                 else:
+                    # Phía trước bị chặn/đã phủ -> chọn hướng kề có độ dài bao phủ thẳng l_t(d) lớn nhất
                     best_d = adj_free[0]
                     best_len = -1
                     for d in adj_free:
@@ -216,7 +218,7 @@ class ACMPlanner:
                     chosen_dir = best_d
                     planned_turn = chosen_dir
 
-                # Hole Detection & Prioritized Local Coverage
+                # Ưu tiên phát hiện và phủ ngay hốc kín (nếu có) trước khi thực hiện bước đi chuẩn
                 hole = detect_hole(known_map, pos, heading, planned_turn, self.sensor_radius)
                 if hole is not None:
                     _, hole_cells = hole
@@ -247,7 +249,7 @@ class ACMPlanner:
                     )
                 )
             else:
-                # Global Backtracking via Multi-target Theta*
+                # Không còn ô trống kề cạnh -> Quay lui toàn cục bằng Multi-target Theta*
                 targets = self._frontier_targets(known_map)
                 if not targets:
                     break
@@ -256,7 +258,7 @@ class ACMPlanner:
                     break
 
                 backtrackings += 1
-                # Accumulate Euclidean any-angle path length and turns along waypoints
+                # Cộng dồn độ dài Euclid theo các đoạn thẳng any-angle và số lần chuyển hướng
                 for i in range(len(waypoints) - 1):
                     path_length += math.hypot(
                         waypoints[i + 1][0] - waypoints[i][0],
@@ -268,6 +270,7 @@ class ACMPlanner:
                 for idx, nxt in enumerate(bt_cells[1:]):
                     dr = nxt[0] - pos[0]
                     dc = nxt[1] - pos[1]
+                    # Chiếu vector bước nhảy (dr, dc) về 1 trong 4 hướng chính (N/E/S/W) để cập nhật heading hiển thị
                     if abs(dr) + abs(dc) == 1:
                         heading = (dr, dc)
                     elif dr != 0 or dc != 0:

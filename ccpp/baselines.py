@@ -201,14 +201,13 @@ class STCPlanner:
             cur_mega = self._mega_of(pos)
             visited_mega.add(cur_mega)
 
-            # Prefer staying inside current 2x2 mega-cell or entering an unvisited free neighbor cell
-            # following counter-clockwise right-hand rule: Right -> Forward -> Left -> Back
+            # Quy tắc bàn tay phải ngược chiều kim đồng hồ quanh mega-cell 2x2: Phải -> Thẳng -> Trái -> Lùi
             r_dir = (heading[1], -heading[0])
             l_dir = (-heading[1], heading[0])
             b_dir = (-heading[0], -heading[1])
 
             chosen: Optional[Coord] = None
-            # 1. Try uncovered cells in current mega-cell first (local 2x2 loop)
+            # 1. Ưu tiên đi hết các ô chưa phủ trong cùng mega-cell 2x2 hiện tại (tạo vòng lặp cục bộ)
             for d in (r_dir, heading, l_dir, b_dir):
                 nr, nc = add_coord(pos, d)
                 if 0 <= nr < env.rows and 0 <= nc < env.cols and known_map[nr][nc] == CellState.FREE:
@@ -216,7 +215,7 @@ class STCPlanner:
                         chosen = d
                         break
 
-            # 2. Otherwise move to an adjacent uncovered free cell (preferring unvisited mega-cell)
+            # 2. Nếu không còn ô trong mega-cell hiện tại, ưu tiên sang mega-cell chưa từng ghé thăm trước
             if chosen is None:
                 for d in (r_dir, heading, l_dir, b_dir):
                     nr, nc = add_coord(pos, d)

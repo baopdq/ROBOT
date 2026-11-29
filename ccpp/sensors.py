@@ -20,6 +20,7 @@ def has_line_of_sight(true_grid: List[List[int]], a: Coord, b: Coord) -> bool:
     r1, c1 = b
     dr = r1 - r0
     dc = c1 - c0
+    # Lấy mật độ mẫu gấp đôi khoảng cách Chebyshev để không bỏ sót ô nào trên tia nhìn
     steps = max(abs(dr), abs(dc)) * 2
     if steps == 0:
         return True
@@ -30,12 +31,13 @@ def has_line_of_sight(true_grid: List[List[int]], a: Coord, b: Coord) -> bool:
         cf = c0 + dc * t
         ri = int(round(rf))
         ci = int(round(cf))
+        # Bỏ qua ô xuất phát và chính ô đích (vật cản ở ô đích vẫn được phép nhìn thấy)
         if (ri, ci) == a or (ri, ci) == b:
             continue
         if true_grid[ri][ci] == 1:
             return False
 
-        # Handle exact cell-corner crossings conservatively
+        # Xử lý trường hợp tia đi đúng qua mép/góc giữa các ô (tọa độ lẻ .5) để tránh nhìn xuyên góc tường
         if abs(rf - round(rf)) == 0.5 or abs(cf - round(cf)) == 0.5:
             r_floor = int(rf // 1)
             c_floor = int(cf // 1)
@@ -70,10 +72,13 @@ def sense_environment(
         dr = r - r0
         for c in range(c_min, c_max + 1):
             dc = c - c0
+            # Chỉ quét các ô nằm trong hình tròn bán kính `radius` (dr^2 + dc^2 <= radius^2)
             if dr * dr + dc * dc > r2:
                 continue
+            # Chỉ cập nhật ô chưa biết; không ghi đè ô đã FREE/COVERED/OBSTACLE
             if known_map[r][c] != CellState.UNKNOWN:
                 continue
+            # Với chế độ LOS, kiểm tra tia nhìn có bị vật cản che khuất hay không
             if mode == "LOS" and (r, c) != pos:
                 if not has_line_of_sight(env.grid, pos, (r, c)):
                     continue
