@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACM Online CCPP Simulator — NCKH</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Online CCPP Simulator</h1>
+        <p>Adaptive Coverage Motion (ACM-LOS / ACM-OFS), Hole Detection &amp; Multi-target Theta*</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnBenchmarkE" class="btn secondary">Benchmark E1–E4</button>
+      <button id="btnBenchmarkG" class="btn secondary">Benchmark G1–G4</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Configuration</h2>
+        <label class="field">
+          <span>Environment Map</span>
+          <select id="mapSelect"></select>
+        </label>
+        <p id="mapDesc" class="hint"></p>
+
+        <label class="field">
+          <span>Algorithm</span>
+          <select id="algoSelect">
+            <option value="ACM-LOS">ACM-LOS (Line-of-Sight + Occlusion)</option>
+            <option value="ACM-OFS">ACM-OFS (Occlusion-Free Sensor)</option>
+            <option value="BA*">BA* (Boustrophedon + A*)</option>
+            <option value="STC">STC (Spanning Tree Coverage)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Sensor Radius (&rho;): <strong id="radiusVal">5</strong> cells</span>
+          <input id="radiusSlider" type="range" min="3" max="10" value="5" />
+        </label>
+
+        <label class="field">
+          <span>Playback Speed: <strong id="speedVal">12</strong> steps/frame</span>
+          <input id="speedSlider" type="range" min="1" max="40" value="12" />
+        </label>
+
+        <div class="btn-row">
+          <button id="btnRun" class="btn primary">Run &amp; Play</button>
+          <button id="btnPause" class="btn">Pause</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnStep" class="btn">Step</button>
+          <button id="btnReset" class="btn">Reset</button>
+        </div>
+        <label class="toggle">
+          <input id="editMode" type="checkbox" />
+          <span>Edit Obstacles on Grid (Click/Drag)</span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Live Metrics</h2>
+        <div id="modeBadge" class="badge idle">Ready</div>
+        <div class="metrics-grid">
+          <div class="metric"><span>Step</span><strong id="mStep">0 / 0</strong></div>
+          <div class="metric"><span>Coverage</span><strong id="mCov">0%</strong></div>
+          <div class="metric"><span>Path L(P)</span><strong id="mLen">0.0</strong></div>
+          <div class="metric"><span>Turns N_T</span><strong id="mTurns">0</strong></div>
+          <div class="metric"><span>Backtracks</span><strong id="mBt">0</strong></div>
+          <div class="metric"><span>Holes Verified</span><strong id="mHoles">0</strong></div>
+          <div class="metric"><span>Compute (ms)</span><strong id="mTime">0.0</strong></div>
+          <div class="metric"><span>Reachable Cells</span><strong id="mReach">0</strong></div>
+        </div>
+      </section>
+
+      <section class="card legend">
+        <h2>Legend</h2>
+        <ul>
+          <li><span class="swatch unknown"></span> Unexplored</li>
+          <li><span class="swatch obstacle"></span> Obstacle / Boundary</li>
+          <li><span class="swatch free"></span> Discovered Free</li>
+          <li><span class="swatch covered"></span> Covered Cell</li>
+          <li><span class="swatch pink"></span> Local Coverage Path</li>
+          <li><span class="swatch hole"></span> Verified Hole Coverage</li>
+          <li><span class="swatch blue"></span> Theta* / A* Backtrack</li>
+          <li><span class="swatch red"></span> Robot &amp; Heading</li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div class="canvas-card">
+        <canvas id="gridCanvas" width="720" height="720"></canvas>
+      </div>
+
+      <div id="benchmarkPanel" class="card benchmark-panel hidden">
+        <div class="panel-header">
+          <h2 id="benchmarkTitle">Benchmark Comparison</h2>
+          <button id="btnCloseBench" class="btn small">Close</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Map</th>
+                <th>Algorithm</th>
+                <th>Coverage</th>
+                <th>Path L(P)</th>
+                <th>Turns N_T</th>
+                <th>Backtracks</th>
+                <th>Holes</th>
+                <th>Time (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
